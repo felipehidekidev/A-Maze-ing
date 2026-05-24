@@ -6,6 +6,7 @@ from maze import Labirinto
 from output_writer import escrever_output
 from pattern42 import aplicar_42, calcular_celulas_42
 from display import loop_interativo
+from gui import loop_gui
 
 
 def main() -> None:
@@ -59,7 +60,7 @@ def main() -> None:
         filepath=config.output_file,
     )
 
-    loop_interativo(config, mapa.grelha, caminho, celulas_42)
+    loop_gui(config, mapa.grelha, caminho, celulas_42)
 
 
 if __name__ == "__main__":
