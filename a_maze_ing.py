@@ -4,6 +4,7 @@ import sys
 from config_parser import parse_config
 from maze import Labirinto
 from output_writer import escrever_output
+from pattern42 import aplicar_42
 
 
 def main() -> None:
@@ -19,12 +20,14 @@ def main() -> None:
     mapa = Labirinto(largura=config.width, altura=config.height)
     mapa.gerar(config.entry[0], config.entry[1], seed=config.seed)
 
+    # Aplicar padrão "42" centrado
+    celulas_42 = aplicar_42(mapa.grelha, config.width, config.height)
+
     caminho = mapa.resolver(
         config.entry[0], config.entry[1],
         config.exit[0],  config.exit[1]
     )
-
-    # Escrever ficheiro hex
+    
     escrever_output(
         grelha=mapa.grelha,
         entry=config.entry,
@@ -33,8 +36,7 @@ def main() -> None:
         filepath=config.output_file,
     )
 
-    # Mostrar no terminal
-    mapa.desenhar(caminho_solucao=caminho)
+    mapa.desenhar(caminho_solucao=caminho, celulas_42=celulas_42)   
 
 
 if __name__ == "__main__":

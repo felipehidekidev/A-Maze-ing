@@ -61,7 +61,8 @@ class Labirinto:
             else:
                 # Se não houver vizinhos livres, faz BACKTRACK (remove da pilha para recuar)
                 pilha.pop()
-    def desenhar(self, caminho_solucao=None):
+    def desenhar(self, caminho_solucao=None, celulas_42=None):
+        """Desenha o labirinto em ASCII no terminal."""
         altura_desenho = self.altura * 2 + 1
         largura_desenho = self.largura * 2 + 1
         bloco = [["#" for _ in range(largura_desenho)] for _ in range(altura_desenho)]
@@ -71,22 +72,26 @@ class Labirinto:
                 cx = x * 2 + 1
                 cy = y * 2 + 1
                 bloco[cy][cx] = " "
-                
+            
                 valor_celula = self.grelha[y][x]
                 if (valor_celula & 1) == 0: bloco[cy - 1][cx] = " "
                 if (valor_celula & 2) == 0: bloco[cy][cx + 1] = " "
                 if (valor_celula & 4) == 0: bloco[cy + 1][cx] = " "
                 if (valor_celula & 8) == 0: bloco[cy][cx - 1] = " "
 
-        # SE passarmos um caminho, vamos pintá-lo no desenho com o caractere "."
+        # Pintar células do padrão "42" com caractere especial
+        if celulas_42:
+            for (x, y) in celulas_42:
+                cx = x * 2 + 1
+                cy = y * 2 + 1
+                bloco[cy][cx] = "█"
+
         if caminho_solucao:
             for i in range(len(caminho_solucao)):
                 x, y = caminho_solucao[i]
                 cx = x * 2 + 1
                 cy = y * 2 + 1
-                bloco[cy][cx] = "." # Ponto central da célula
-                
-                # Pintar também os pontos de ligação entre esta célula e a próxima
+                bloco[cy][cx] = "."
                 if i < len(caminho_solucao) - 1:
                     nx, ny = caminho_solucao[i+1]
                     ncx = cx + (nx - x)
