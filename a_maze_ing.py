@@ -4,7 +4,8 @@ import sys
 from config_parser import parse_config
 from maze import Labirinto
 from output_writer import escrever_output
-from pattern42 import aplicar_42
+from pattern42 import aplicar_42, calcular_celulas_42
+from display import loop_interativo
 
 
 def main() -> None:
@@ -17,17 +18,39 @@ def main() -> None:
 
     print(f"A gerar labirinto {config.width}x{config.height}...")
 
+    celulas_42 = calcular_celulas_42(config.width, config.height)
+
+    caminho: list[tuple[int, int]] = []
     mapa = Labirinto(largura=config.width, altura=config.height)
-    mapa.gerar(config.entry[0], config.entry[1], seed=config.seed)
+    tentativas = 0
+    seed_atual = config.seed
 
-    # Aplicar padrão "42" centrado
-    celulas_42 = aplicar_42(mapa.grelha, config.width, config.height)
+    while not caminho:
+        # Reiniciar o mapa a cada tentativa
+        mapa = Labirinto(largura=config.width, altura=config.height)
+        mapa.gerar(
+            config.entry[0], config.entry[1],
+            seed=seed_atual,
+            celulas_bloqueadas=celulas_42,
+        )
 
-    caminho = mapa.resolver(
-        config.entry[0], config.entry[1],
-        config.exit[0],  config.exit[1]
-    )
-    
+        # Aplicar o padrão DEPOIS de gerar
+        aplicar_42(mapa.grelha, config.width, config.height)
+
+        caminho = mapa.resolver(
+            config.entry[0], config.entry[1],
+            config.exit[0],  config.exit[1]
+        )
+
+        tentativas += 1
+        seed_atual = tentativas if seed_atual is not None else None
+
+        if tentativas > 100:
+            print("Erro: Não foi possível gerar labirinto válido após 100 tentativas.")
+            sys.exit(1)
+
+    print(f"Labirinto gerado em {tentativas} tentativa(s).")
+
     escrever_output(
         grelha=mapa.grelha,
         entry=config.entry,
@@ -36,7 +59,7 @@ def main() -> None:
         filepath=config.output_file,
     )
 
-    mapa.desenhar(caminho_solucao=caminho, celulas_42=celulas_42)   
+    loop_interativo(config, mapa.grelha, caminho, celulas_42)
 
 
 if __name__ == "__main__":

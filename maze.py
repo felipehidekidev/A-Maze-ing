@@ -1,4 +1,5 @@
 import random
+from typing import Optional
 
 class Labirinto:
     def __init__(self, largura: int, altura: int):
@@ -27,39 +28,42 @@ class Labirinto:
         self.grelha[y2][x2] -= self.direcoes[dir_oposta][2]
 
     # O NOSSO ALGORITMO GERADOR
-    def gerar(self, x_inicial: int = 0, y_inicial: int = 0, seed: int | None = None) -> None:
+    def gerar(
+    self,
+    x_inicial: int = 0,
+    y_inicial: int = 0,
+    seed: Optional[int] = None,
+    celulas_bloqueadas: Optional[set[tuple[int, int]]] = None,
+) -> None:
+        
         if seed is not None:
             random.seed(seed)
-        # A nossa Stack (Pilha de backtracking). Começa com a primeira célula.
+
+        bloqueadas = celulas_bloqueadas or set()
+
         pilha = [(x_inicial, y_inicial)]
         self.visitado[y_inicial][x_inicial] = True
 
+        # Marcar células bloqueadas como já visitadas
+        # para o DFS nunca passar por elas
+        for (bx, by) in bloqueadas:
+            self.visitado[by][bx] = True
+
         while len(pilha) > 0:
-            # Pegamos na célula atual (a última da pilha) sem a remover ainda
             cx, cy = pilha[-1]
-            
-            # 1. Procurar vizinhos válidos e não visitados
+
             vizinhos_validos = []
-            
             for dir_nome, (dx, dy, _) in self.direcoes.items():
-                nx, ny = cx + dx, cy + dy  # Coordenadas do vizinho
-                
+                nx, ny = cx + dx, cy + dy
                 if self.dentro_dos_limites(nx, ny) and not self.visitado[ny][nx]:
                     vizinhos_validos.append((nx, ny, dir_nome))
-            
-            # 2. Se houver vizinhos disponíveis, avançamos
+
             if vizinhos_validos:
-                # Escolhe um vizinho aleatório da lista
                 nx, ny, direcao = random.choice(vizinhos_validos)
-                
-                # Derruba as paredes entre a atual e o vizinho escolhido
                 self.partir_parede(cx, cy, nx, ny, direcao)
-                
-                # Marca o vizinho como visitado e mete-o na pilha
                 self.visitado[ny][nx] = True
                 pilha.append((nx, ny))
             else:
-                # Se não houver vizinhos livres, faz BACKTRACK (remove da pilha para recuar)
                 pilha.pop()
     def desenhar(self, caminho_solucao=None, celulas_42=None):
         """Desenha o labirinto em ASCII no terminal."""
