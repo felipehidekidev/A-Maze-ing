@@ -143,7 +143,7 @@ def loop_gui(
         caminho_inicial: Caminho inicial resolvido.
         celulas_42_inicial: Células do padrão '42'.
     """
-    from maze import Labirinto
+    from mazegen.generator import Labirinto
     from pattern42 import aplicar_42, calcular_celulas_42
     from output_writer import escrever_output
 
@@ -191,7 +191,7 @@ def loop_gui(
                     caminho = []
                     tentativas = 0
                     while not caminho:
-                        mapa = Labirinto(largura=largura, altura=altura)
+                        mapa = Labirinto(width=largura, height=altura)
                         mapa.gerar(
                             config.entry[0], config.entry[1],  # type: ignore
                             seed=None,

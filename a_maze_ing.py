@@ -2,7 +2,7 @@
 
 import sys
 from config_parser import parse_config
-from maze import Labirinto
+from mazegen.generator import Labirinto
 from output_writer import escrever_output
 from pattern42 import aplicar_42, calcular_celulas_42
 from display import loop_interativo
@@ -22,13 +22,13 @@ def main() -> None:
     celulas_42 = calcular_celulas_42(config.width, config.height)
 
     caminho: list[tuple[int, int]] = []
-    mapa = Labirinto(largura=config.width, altura=config.height)
+    mapa = Labirinto(width=config.width, height=config.height)
     tentativas = 0
     seed_atual = config.seed
 
     while not caminho:
         # Reiniciar o mapa a cada tentativa
-        mapa = Labirinto(largura=config.width, altura=config.height)
+        mapa = Labirinto(width=config.width, height=config.height)
         mapa.gerar(
             config.entry[0], config.entry[1],
             seed=seed_atual,
